@@ -1,0 +1,24 @@
+{
+  "name": "cue-walk-lab",
+  "version": "1.2.1",
+  "description": "cue walk marks",
+  "main": "index.js",
+  "scripts": {
+    "test": "tape test.js"
+  },
+  "keywords": [
+    "turf",
+    "distance",
+    "destination",
+    "bearing",
+    "miles",
+    "km"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "tape": "5.9.0"
+  },
+  "dependencies": {
+    "turf-point": "2.0.1"
+  }
+}
