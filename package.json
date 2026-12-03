@@ -4,7 +4,9 @@
   "description": "cue walk marks",
   "main": "index.js",
   "scripts": {
-    "test": "tape test.js"
+    "test": "tape test.js test/cue-walk.test.js",
+    "test:cue-walk": "tape test/cue-walk.test.js",
+    "stage": "node scripts/check-stage.js"
   },
   "keywords": [
     "turf",

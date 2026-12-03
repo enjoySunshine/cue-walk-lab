@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cue-walk-lab · 十二公里步行舞台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070d18;
+      --panel: #0e1728;
+      --panel-2: #121f35;
+      --line: #26364f;
+      --ink: #eaf1ff;
+      --muted: #93a4c2;
+      --north: #22d3ee;
+      --east: #f59e0b;
+      --west: #fb923c;
+      --angle: #a78bfa;
+      --mile: #34d399;
+      --final: #f472b6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% -10%, rgba(34, 211, 238, 0.16), transparent 34rem),
+        radial-gradient(circle at 95% 0%, rgba(245, 158, 11, 0.13), transparent 30rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .page-header h1 {
+      margin: 0.25rem 0 0.65rem;
+      font-size: clamp(1.65rem, 3.4vw, 2.65rem);
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--north);
+      font: 700 0.78rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 92ch;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    code {
+      padding: 0.12rem 0.38rem;
+      border: 1px solid var(--line);
+      border-radius: 0.4rem;
+      background: #0a1322;
+      color: #c7d7f5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    .hero-readings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+      gap: 1rem;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      padding: 1.15rem 1.2rem 1.05rem;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: var(--accent);
+    }
+
+    .hero-card.east { --accent: var(--east); }
+    .hero-card.north { --accent: var(--north); }
+
+    .hero-label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-value {
+      margin: 0.42rem 0 0.35rem;
+      color: var(--accent);
+      font: 800 clamp(1.55rem, 3.1vw, 2.35rem)/1.12 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.035em;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-meta {
+      color: #d4e1fa;
+      font: 0.86rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-note {
+      margin-top: 0.55rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .stage-figure {
+      margin: 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(10, 18, 34, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 15px;
+    }
+
+    figcaption {
+      padding: 0.65rem 0.45rem 0.15rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .section-card {
+      padding: 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(14, 23, 40, 0.82);
+    }
+
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.12rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 0.72rem 0.78rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #101d33;
+      color: #c8d7f4;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.025); }
+
+    .tag {
+      display: inline-block;
+      padding: 0.1rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag.north { color: #a5f3fc; background: rgba(34, 211, 238, 0.12); }
+    .tag.east { color: #fde68a; background: rgba(245, 158, 11, 0.13); }
+    .tag.angle { color: #ddd6fe; background: rgba(167, 139, 250, 0.13); }
+    .tag.mile { color: #a7f3d0; background: rgba(52, 211, 153, 0.12); }
+    .tag.degree { color: #fecaca; background: rgba(248, 113, 113, 0.12); }
+    .tag.final { color: #fbcfe8; background: rgba(244, 114, 182, 0.12); }
+
+    .ledger {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 0.55rem;
+      color: #c9d7f2;
+    }
+
+    .ledger code {
+      color: #ffe0a3;
+      white-space: nowrap;
+    }
+
+    .footer-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .grid-line { stroke: #1e2c44; stroke-width: 1; }
+    .axis-label { fill: #8294b2; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .axis-title { fill: #a8b8d6; font-size: 15px; font-weight: 700; }
+    .svg-title { fill: #eaf1ff; font-size: 21px; font-weight: 800; }
+    .lat-ref { fill: none; stroke-width: 1.6; stroke-dasharray: 8 7; opacity: 0.62; }
+    .north-ref { stroke: #22d3ee; }
+    .east-ref { stroke: #f59e0b; }
+    .route { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .route-north { stroke: #22d3ee; }
+    .route-south { stroke: #60a5fa; }
+    .route-east { stroke: #f59e0b; }
+    .route-west { stroke: #fb923c; }
+    .route-angle { stroke: #a78bfa; stroke-width: 3.2; }
+    .route-mile { stroke: #34d399; stroke-width: 3; stroke-dasharray: 10 7; opacity: 0.9; }
+    .route-final { stroke: #f472b6; stroke-width: 3.2; }
+    .point { stroke: #07101f; stroke-width: 3; }
+    .point-start { fill: #f8fafc; }
+    .point-north { fill: #22d3ee; }
+    .point-south { fill: #60a5fa; }
+    .point-east { fill: #f59e0b; }
+    .point-west { fill: #fb923c; }
+    .point-angle { fill: #a78bfa; }
+    .point-mile { fill: #34d399; }
+    .point-final { fill: #f472b6; }
+    .label-halo {
+      paint-order: stroke;
+      stroke: #07101f;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .callout-box { stroke-width: 1.4; }
+    .north-box { fill: #082f3a; stroke: rgba(34, 211, 238, 0.72); }
+    .east-box { fill: #33230a; stroke: rgba(245, 158, 11, 0.78); }
+    .west-box { fill: #3a2110; stroke: rgba(251, 146, 60, 0.72); }
+    .leader { fill: none; stroke-width: 1.8; stroke-linecap: round; }
+    .leader-north { stroke: #22d3ee; }
+    .leader-east { stroke: #f59e0b; }
+    .leader-west { stroke: #fb923c; }
+    .callout-title { font-size: 15px; font-weight: 800; }
+    .callout-value { font-size: 19px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .callout-meta { font-size: 12.5px; fill: #b8c7e6; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .north-text { fill: #a5f3fc; }
+    .east-text { fill: #fde68a; }
+    .west-text { fill: #fed7aa; }
+
+    @media (max-width: 720px) {
+      main { padding: 1.25rem 0.75rem 2rem; }
+      .stage-figure { padding: 0.35rem; border-radius: 16px; }
+      .section-card { padding: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <p class="eyebrow">cue-walk-lab · turf/destination</p>
+    <h1>从经度 11.4、纬度 48.2 走出十二公里</h1>
+    <p class="lead">
+      所有落点都由仓库里的 <code>index.js</code> 以半径 6373 km 的 Haversine destination 公式计算。
+      正东路线的纬度不会停在出发纬度 48.2，而是停在 <strong>48.199886399815405</strong>；
+      正北路线则停在 <strong>48.30788472527177</strong>。两个纬度在同一座读数台和同一张舞台图上保留完整浮点字符串。
+    </p>
+  </header>
+
+  <section class="hero-readings" aria-label="同屏必须同时看见的两个纬度">
+    <article class="hero-card east">
+      <div class="hero-label">正东 · 12 公里 · 方位 90° · 终点纬度</div>
+      <div class="hero-value" id="east-latitude">48.199886399815405</div>
+      <div class="hero-meta">经度 11.56185943010434 ｜ 纬度离开 48.2 的差为 -0.0001136001845978285</div>
+      <div class="hero-note">这一截原样留着：不四舍五入，也不把正东纬度夹回 48.2。</div>
+    </article>
+
+    <article class="hero-card north">
+      <div class="hero-label">正北 · 12 公里 · 方位 0° · 终点纬度</div>
+      <div class="hero-value" id="north-latitude">48.30788472527177</div>
+      <div class="hero-meta">经度 11.4 ｜ 纬度比 48.2 多 0.10788472527176651</div>
+      <div class="hero-note">正北经度保持 11.4；南边对称走法落在 48.09211527472823。</div>
+    </article>
+  </section>
+
+  <figure class="stage-figure">
+    <svg class="stage-svg" viewBox="0 0 1200 780" role="img" aria-labelledby="stage-title stage-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="stage-title">十二公里步行落点舞台</title>
+      <desc id="stage-desc">以经纬度作等距示意投影，同屏显示正北纬度 48.30788472527177、正东和正西纬度 48.199886399815405，以及正南、正负三十七度、英里档和一百二十三度档落点。</desc>
+
+      <defs>
+        <marker id="arrow-north" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#22d3ee"></path>
+        </marker>
+        <marker id="arrow-south" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#60a5fa"></path>
+        </marker>
+        <marker id="arrow-east" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#f59e0b"></path>
+        </marker>
+        <marker id="arrow-west" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#fb923c"></path>
+        </marker>
+        <marker id="arrow-angle" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#a78bfa"></path>
+        </marker>
+        <marker id="arrow-mile" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#34d399"></path>
+        </marker>
+        <marker id="arrow-final" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#f472b6"></path>
+        </marker>
+      </defs>
+
+      <text x="80" y="45" class="svg-title">步行落点舞台（经纬度等距示意，非地图投影）</text>
+
+      <rect x="80" y="80" width="1060" height="600" rx="14" fill="#101a2b" stroke="#2a3b59" stroke-width="1.5"></rect>
+
+      <g aria-hidden="true">
+        <line x1="149.1" y1="80" x2="149.1" y2="680" class="grid-line"></line>
+        <line x1="264.3" y1="80" x2="264.3" y2="680" class="grid-line"></line>
+        <line x1="379.6" y1="80" x2="379.6" y2="680" class="grid-line"></line>
+        <line x1="494.8" y1="80" x2="494.8" y2="680" class="grid-line"></line>
+        <line x1="610.0" y1="80" x2="610.0" y2="680" class="grid-line"></line>
+        <line x1="725.2" y1="80" x2="725.2" y2="680" class="grid-line"></line>
+        <line x1="840.4" y1="80" x2="840.4" y2="680" class="grid-line"></line>
+        <line x1="955.7" y1="80" x2="955.7" y2="680" class="grid-line"></line>
+        <line x1="1070.9" y1="80" x2="1070.9" y2="680" class="grid-line"></line>
+
+        <line x1="80" y1="119.1" x2="1140" y2="119.1" class="grid-line"></line>
+        <line x1="80" y1="249.6" x2="1140" y2="249.6" class="grid-line"></line>
+        <line x1="80" y1="380.0" x2="1140" y2="380.0" class="grid-line"></line>
+        <line x1="80" y1="510.4" x2="1140" y2="510.4" class="grid-line"></line>
+        <line x1="80" y1="640.9" x2="1140" y2="640.9" class="grid-line"></line>
+      </g>
+
+      <line x1="80" y1="98.56" x2="1140" y2="98.56" class="lat-ref north-ref"></line>
+      <line x1="80" y1="380.30" x2="1140" y2="380.30" class="lat-ref east-ref"></line>
+
+      <g class="axis-label" text-anchor="middle">
+        <text x="149.1" y="706">11.25</text>
+        <text x="264.3" y="706">11.30</text>
+        <text x="379.6" y="706">11.35</text>
+        <text x="494.8" y="706">11.40</text>
+        <text x="610.0" y="706">11.45</text>
+        <text x="725.2" y="706">11.50</text>
+        <text x="840.4" y="706">11.55</text>
+        <text x="955.7" y="706">11.60</text>
+        <text x="1070.9" y="706">11.65</text>
+      </g>
+
+      <g class="axis-label" text-anchor="end">
+        <text x="68" y="123.1">48.30</text>
+        <text x="68" y="253.6">48.25</text>
+        <text x="68" y="384.0">48.20</text>
+        <text x="68" y="514.4">48.15</text>
+        <text x="68" y="644.9">48.10</text>
+      </g>
+
+      <text x="1140" y="752" class="axis-title" text-anchor="end">经度（°）→</text>
+      <text x="28" y="380" class="axis-title" text-anchor="middle" transform="rotate(-90 28 380)">纬度（°）↑</text>
+
+      <g aria-label="步行路线">
+        <path d="M494.78 380 L1095.03 380.77" class="route route-mile" marker-end="url(#arrow-mile)"></path>
+        <path d="M494.78 380 L867.76 380.30" class="route route-east" marker-end="url(#arrow-east)"></path>
+        <path d="M494.78 380 L121.80 380.30" class="route route-west" marker-end="url(#arrow-west)"></path>
+        <path d="M494.78 380 L494.78 98.56" class="route route-north" marker-end="url(#arrow-north)"></path>
+        <path d="M494.78 380 L494.78 661.44" class="route route-south" marker-end="url(#arrow-south)"></path>
+        <path d="M494.78 380 L719.63 155.34" class="route route-angle" marker-end="url(#arrow-angle)"></path>
+        <path d="M494.78 380 L269.94 155.34" class="route route-angle" marker-end="url(#arrow-angle)"></path>
+        <path d="M494.78 380 L690.15 475.88" class="route route-final" marker-end="url(#arrow-final)"></path>
+      </g>
+
+      <g aria-label="落点">
+        <circle cx="494.78" cy="380" r="9" class="point point-start"></circle>
+        <circle cx="494.78" cy="98.56" r="8" class="point point-north"></circle>
+        <circle cx="494.78" cy="661.44" r="7" class="point point-south"></circle>
+        <circle cx="867.76" cy="380.30" r="8.5" class="point point-east"></circle>
+        <circle cx="121.80" cy="380.30" r="7.5" class="point point-west"></circle>
+        <circle cx="719.63" cy="155.34" r="6.5" class="point point-angle"></circle>
+        <circle cx="269.94" cy="155.34" r="6.5" class="point point-angle"></circle>
+        <circle cx="1095.03" cy="380.77" r="6.5" class="point point-mile"></circle>
+        <circle cx="690.15" cy="475.88" r="6.5" class="point point-final"></circle>
+      </g>
+
+      <g aria-label="短标签">
+        <text x="474" y="416" text-anchor="end" class="label-halo" fill="#f8fafc">起点 S (11.4, 48.2)</text>
+        <text x="730" y="148" class="label-halo" fill="#ddd6fe">+37°</text>
+        <text x="258" y="148" text-anchor="end" class="label-halo" fill="#ddd6fe">-37°</text>
+        <text x="514" y="655" class="label-halo" fill="#bfdbfe">正南 · 180°</text>
+        <text x="706" y="470" class="label-halo" fill="#fbcfe8">7.5 km · 123°</text>
+        <text x="1128" y="360" text-anchor="end" class="label-halo" fill="#a7f3d0">12 英里 · 90°</text>
+      </g>
+
+      <g class="callout" aria-label="正北纬度读数">
+        <path d="M520 82 L503 96" class="leader leader-north"></path>
+        <rect x="520" y="22" width="392" height="84" rx="12" class="callout-box north-box"></rect>
+        <text x="538" y="49" class="callout-title north-text">正北 N · 12 km · 方位 0°</text>
+        <text x="538" y="77" class="callout-value north-text">48.30788472527177</text>
+        <text x="538" y="98" class="callout-meta">lon 11.4 · Δlat +0.10788472527176651</text>
+      </g>
+
+      <g class="callout" aria-label="正东纬度读数">
+        <path d="M842 332 L864 372" class="leader leader-east"></path>
+        <rect x="720" y="224" width="452" height="108" rx="12" class="callout-box east-box"></rect>
+        <text x="738" y="252" class="callout-title east-text">正东 E · 12 km · 方位 90°</text>
+        <text x="738" y="282" class="callout-value east-text">48.199886399815405</text>
+        <text x="738" y="306" class="callout-meta">lon 11.56185943010434</text>
+        <text x="738" y="326" class="callout-meta">Δlat -0.0001136001845978285（不回到 48.2）</text>
+      </g>
+
+      <g class="callout" aria-label="正西纬度读数">
+        <path d="M150 346 L126 372" class="leader leader-west"></path>
+        <rect x="24" y="238" width="420" height="108" rx="12" class="callout-box west-box"></rect>
+        <text x="42" y="266" class="callout-title west-text">正西 W · 12 km · 方位 -90°</text>
+        <text x="42" y="296" class="callout-value west-text">48.199886399815405</text>
+        <text x="42" y="320" class="callout-meta">lon 11.238140569895663</text>
+        <text x="42" y="340" class="callout-meta">与正东停在同一纬度</text>
+      </g>
+    </svg>
+    <figcaption>
+      舞台坐标按经度 11.22–11.68、纬度 48.085–48.315 线性映射；12 度单位档的纬度跳到 60.200000002739955，超出本图纬度窗，因此在下表单独留档。
+      图中连线是落点之间的示意连线，精确值以测试调用 <code>index.js</code> 的结果为准。
+    </figcaption>
+  </figure>
+
+  <section class="section-card" aria-labelledby="table-title">
+    <h2 id="table-title">全部步行落点与题面字符串</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>走法</th>
+            <th class="num">距离</th>
+            <th class="num">方位</th>
+            <th>单位</th>
+            <th class="num">经度</th>
+            <th class="num">纬度</th>
+            <th>记账说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>出发</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td>—</td>
+            <td class="num">11.4</td>
+            <td class="num">48.2</td>
+            <td>固定起点。</td>
+          </tr>
+          <tr>
+            <td><span class="tag north">正北</span></td>
+            <td class="num">12</td>
+            <td class="num">0</td>
+            <td>kilometers</td>
+            <td class="num">11.4</td>
+            <td class="num">48.30788472527177</td>
+            <td>纬度增量 0.10788472527176651。</td>
+          </tr>
+          <tr>
+            <td><span class="tag north">正南</span></td>
+            <td class="num">12</td>
+            <td class="num">180</td>
+            <td>kilometers</td>
+            <td class="num">11.4</td>
+            <td class="num">48.09211527472823</td>
+            <td>48.2 减去纬度为 0.10788472527177362。</td>
+          </tr>
+          <tr>
+            <td><span class="tag east">正东</span></td>
+            <td class="num">12</td>
+            <td class="num">90</td>
+            <td>kilometers</td>
+            <td class="num">11.56185943010434</td>
+            <td class="num">48.199886399815405</td>
+            <td>纬度差 -0.0001136001845978285；原样保留。</td>
+          </tr>
+          <tr>
+            <td><span class="tag west">正西</span></td>
+            <td class="num">12</td>
+            <td class="num">-90</td>
+            <td>kilometers</td>
+            <td class="num">11.238140569895663</td>
+            <td class="num">48.199886399815405</td>
+            <td>与正东纬度完全相同。</td>
+          </tr>
+          <tr>
+            <td><span class="tag angle">东北 37°</span></td>
+            <td class="num">12</td>
+            <td class="num">37</td>
+            <td>kilometers</td>
+            <td class="num">11.497573710344803</td>
+            <td class="num">48.28611934087364</td>
+            <td>经度增量 0.09757371034480222。</td>
+          </tr>
+          <tr>
+            <td><span class="tag angle">西北 -37°</span></td>
+            <td class="num">12</td>
+            <td class="num">-37</td>
+            <td>kilometers</td>
+            <td class="num">11.302426289655202</td>
+            <td class="num">48.28611934087364</td>
+            <td>距起点经度 0.09757371034479867。</td>
+          </tr>
+          <tr>
+            <td><span class="tag mile">英里档正东</span></td>
+            <td class="num">12</td>
+            <td class="num">90</td>
+            <td>miles</td>
+            <td class="num">11.660486798839992</td>
+            <td class="num">48.19970577773628</td>
+            <td>同一方位和数值，单位不同则落点不同。</td>
+          </tr>
+          <tr>
+            <td><span class="tag degree">度档正北</span></td>
+            <td class="num">12</td>
+            <td class="num">0</td>
+            <td>degrees</td>
+            <td class="num">11.4</td>
+            <td class="num">60.200000002739955</td>
+            <td>48.2 + 12 = 60.2；末尾多出 2.7399522650739527e-9。</td>
+          </tr>
+          <tr>
+            <td><span class="tag final">最后一程</span></td>
+            <td class="num">7.5</td>
+            <td class="num">123</td>
+            <td>kilometers</td>
+            <td class="num">11.484781038540229</td>
+            <td class="num">48.163244920845294</td>
+            <td>经度在起点与 +37° 落点之间，纬度在起点以南。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-card" aria-labelledby="ledger-title">
+    <h2 id="ledger-title">浮点差值留档</h2>
+    <ul class="ledger">
+      <li>南边纬度差减北边纬度差：<code>0.10788472527177362 - 0.10788472527176651 = 7.105427357601002e-15</code>；南北纬度相加正好 <code>96.4</code>。</li>
+      <li>东边多出的经度减西边少掉的经度：<code>0.16185943010433945 - 0.16185943010433768 = 1.7763568394002505e-15</code>；东西经度相减为 <code>0.32371886020867713</code>。</li>
+      <li>±37° 两份经度增量之差：<code>0.09757371034480222 - 0.09757371034479867 = 3.552713678800501e-15</code>；两边纬度同为 <code>48.28611934087364</code>。</li>
+      <li>度档超出名义加法：<code>60.200000002739955 - 60.2 = 2.7399522650739527e-9</code>。</li>
+      <li>正东纬度必须停在 <code>48.199886399815405</code>，不得改成 <code>48.2</code>；正北纬度同时保留为 <code>48.30788472527177</code>。</li>
+    </ul>
+  </section>
+
+  <p class="footer-note">
+    运行 <code>npm test</code> 会执行原有 Tape 用例和 <code>test/cue-walk.test.js</code> 的逐项字符串回归；直接用浏览器打开 <code>stage.html</code> 即可查看舞台。
+  </p>
+</main>
+</body>
+</html>
